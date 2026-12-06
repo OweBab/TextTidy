@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Clean up messy copied text. Fix line breaks, spacing, quotes, and more in your browser.">
+  <meta name="theme-color" content="#17191e">
+  <meta property="og:title" content="TextTidy">
+  <meta property="og:description" content="Clean up messy copied text in your browser.">
+  <meta property="og:type" content="website">
+  <title>TextTidy</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-text">
+          <p class="brand-name">TextTidy</p>
+          <p class="brand-tag">Clean up messy copied text.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-pressed="false" title="Toggle theme">
+          <span id="themeLabel">Light mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="intro">
+        <h1>Fix copied text</h1>
+        <p class="intro-sub">Paste text from a PDF, email, or website. Pick what to clean up, then copy the result. Everything stays in your browser.</p>
+      </section>
+
+      <section class="workspace">
+        <div class="pane">
+          <div class="pane-head">
+            <label class="pane-label" for="inputText">Original</label>
+            <div class="pane-actions">
+              <label class="btn btn-secondary btn-small file-btn" for="fileInput">
+                <span>Load file</span>
+                <input type="file" id="fileInput" accept=".txt,text/plain,.md,.csv,.log" class="file-input">
+              </label>
+              <button class="btn btn-ghost btn-small" id="clearInput" type="button">Clear</button>
+            </div>
+          </div>
+          <textarea id="inputText" class="text-area" placeholder="Paste messy text here..." spellcheck="false"></textarea>
+          <div class="meta-row">
+            <span id="inputStats" class="meta-text">0 chars · 0 words · 0 lines</span>
+            <span class="meta-text muted">Tip: you can drop a .txt file here</span>
+          </div>
+        </div>
+
+        <div class="controls-card">
+          <div class="controls-head">
+            <div>
+              <h2 class="controls-title">Cleanup options</h2>
+              <p class="controls-sub">Choose what to fix.</p>
+            </div>
+            <div class="controls-head-actions">
+              <button class="btn btn-ghost btn-small" id="presetPdf" type="button">PDF paste preset</button>
+              <button class="btn btn-ghost btn-small" id="presetPlain" type="button">Whitespace preset</button>
+            </div>
+          </div>
+
+          <div class="options-grid">
+            <label class="option">
+              <input type="checkbox" id="optLineBreaks" checked>
+              <span class="option-body">
+                <span class="option-title">Fix hard line breaks</span>
+                <span class="option-desc">Joins lines that were wrapped by a PDF or email.</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="optExtraSpaces" checked>
+              <span class="option-body">
+                <span class="option-title">Remove extra spaces</span>
+                <span class="option-desc">Collapses repeated spaces and tabs.</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="optTrimLines" checked>
+              <span class="option-body">
+                <span class="option-title">Trim line edges</span>
+                <span class="option-desc">Removes spaces at the start/end of lines.</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="optBlankLines">
+              <span class="option-body">
+                <span class="option-title">Remove blank lines</span>
+                <span class="option-desc">Keeps only non-empty lines.</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="optQuotes" checked>
+              <span class="option-body">
+                <span class="option-title">Straighten quotes</span>
+                <span class="option-desc">Replaces curly quotes with plain " and '.</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="optDashes">
+              <span class="option-body">
+                <span class="option-title">Normalize dashes</span>
+                <span class="option-desc">Turns long dashes into a simple "-".</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="optBullets">
+              <span class="option-body">
+                <span class="option-title">Clean bullet characters</span>
+                <span class="option-desc">Replaces fancy bullets with "- ".</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" id="optNonAscii">
+              <span class="option-body">
+                <span class="option-title">Remove hidden spacing chars</span>
+                <span class="option-desc">Removes non-breaking spaces and zero-width characters.</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="controls-bottom">
+            <div class="case-row">
+              <label class="case-label" for="caseMode">Case</label>
+              <select id="caseMode" class="select">
+                <option value="none">Keep as is</option>
+                <option value="lower">lowercase</option>
+                <option value="upper">UPPERCASE</option>
+                <option value="title">Title Case</option>
+                <option value="sentence">Sentence case</option>
+              </select>
+            </div>
+            <div class="controls-buttons">
+              <button class="btn btn-primary" id="cleanBtn" type="button">Clean text</button>
+              <label class="auto-label">
+                <input type="checkbox" id="autoClean" checked>
+                <span>Auto-clean</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <label class="pane-label" for="outputText">Result</label>
+            <div class="pane-actions">
+              <button class="btn btn-secondary btn-small" id="copyBtn" type="button">Copy result</button>
+              <button class="btn btn-ghost btn-small" id="downloadBtn" type="button">Download .txt</button>
+            </div>
+          </div>
+          <textarea id="outputText" class="text-area text-area-output" placeholder="Cleaned text will appear here..." spellcheck="false" readonly></textarea>
+          <div class="meta-row">
+            <span id="outputStats" class="meta-text">0 chars · 0 words · 0 lines</span>
+            <span id="changeStats" class="meta-text muted">No changes yet</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Runs in your browser. Nothing is uploaded.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
