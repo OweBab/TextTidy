@@ -7,10 +7,12 @@ TextTidy is a small browser tool for cleaning up messy copied text. Paste text f
 - **Fix hard line breaks** – Joins lines that were awkwardly wrapped by PDFs or emails.
 - **Whitespace cleanup** – Removes extra spaces, trims line edges, and optionally removes blank lines.
 - **Character cleanup** – Straightens curly quotes, normalizes dashes, cleans bullet characters, and removes hidden spacing characters.
+- **Find & replace** – Optional find/replace pass before cleanup (case-sensitive toggle).
+- **Extra cleanup** – Remove duplicate lines.
 - **Case options** – Keep as-is, lowercase, UPPERCASE, Title Case, or Sentence case.
 - **Presets** – Quick presets for common copy/paste messes.
 - **Live stats** – Character, word, and line counts for input and output.
-- **Import/export** – Load a text file, copy the result, or download a `.txt` file.
+- **Import/export** – Load/drop a text file, copy the result, download a `.txt` file, or send the result back to input for another pass.
 - **Local-only** – Runs in your browser. Nothing is uploaded.
 - **Auto-save** – Your settings and draft text are saved in LocalStorage.
 - **Offline-ready** – Includes a basic manifest and service worker.

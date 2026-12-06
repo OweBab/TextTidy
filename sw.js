@@ -1,5 +1,5 @@
 /* Simple offline cache for TextTidy */
-const CACHE_NAME = 'texttidy-v1';
+const CACHE_NAME = 'texttidy-v2';
 const ASSETS = [
   './',
   './index.html',

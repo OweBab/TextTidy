@@ -425,6 +425,48 @@ body.theme-light .text-area::placeholder { color: #8a8f87; }
   accent-color: var(--accent);
 }
 
+/* Find & replace */
+.find-card {
+  border-top: 1px solid var(--border);
+  padding: 22px 0 0;
+}
+
+.find-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 16px 20px;
+  align-items: end;
+}
+
+.find-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.text-input::placeholder { color: var(--text-soft); }
+.text-input:hover { border-color: var(--border-light); }
+.text-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.find-options {
+  padding-bottom: 10px;
+}
+
 /* Footer */
 .footer {
   padding: 28px 0 4px;
@@ -449,6 +491,8 @@ body.theme-light .text-area::placeholder { color: #8a8f87; }
   .topbar-actions .icon-btn { flex: 1; justify-content: center; }
   .controls-bottom { flex-direction: column; align-items: stretch; }
   .controls-buttons { justify-content: space-between; }
+  .find-grid { grid-template-columns: 1fr; }
+  .find-options { padding-bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

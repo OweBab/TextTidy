@@ -27,7 +27,12 @@
     optQuotes: document.getElementById('optQuotes'),
     optDashes: document.getElementById('optDashes'),
     optBullets: document.getElementById('optBullets'),
-    optNonAscii: document.getElementById('optNonAscii')
+    optNonAscii: document.getElementById('optNonAscii'),
+    optDuplicates: document.getElementById('optDuplicates'),
+    findText: document.getElementById('findText'),
+    replaceText: document.getElementById('replaceText'),
+    findCase: document.getElementById('findCase'),
+    useResultBtn: document.getElementById('useResultBtn')
   };
 
   const defaults = {
@@ -35,6 +40,9 @@
     input: '',
     autoClean: true,
     caseMode: 'none',
+    findText: '',
+    replaceText: '',
+    findCase: false,
     options: {
       lineBreaks: true,
       extraSpaces: true,
@@ -43,7 +51,8 @@
       quotes: true,
       dashes: false,
       bullets: false,
-      nonAscii: true
+      nonAscii: true,
+      duplicates: false
     }
   };
 
@@ -61,6 +70,9 @@
     theme: saved && saved.theme === 'light' ? 'light' : 'dark',
     autoClean: saved && typeof saved.autoClean === 'boolean' ? saved.autoClean : defaults.autoClean,
     caseMode: ['none', 'lower', 'upper', 'title', 'sentence'].includes(saved && saved.caseMode) ? saved.caseMode : defaults.caseMode,
+    findText: saved && typeof saved.findText === 'string' ? saved.findText : defaults.findText,
+    replaceText: saved && typeof saved.replaceText === 'string' ? saved.replaceText : defaults.replaceText,
+    findCase: saved && typeof saved.findCase === 'boolean' ? saved.findCase : defaults.findCase,
     options: {
       lineBreaks: saved && saved.options && typeof saved.options.lineBreaks === 'boolean' ? saved.options.lineBreaks : defaults.options.lineBreaks,
       extraSpaces: saved && saved.options && typeof saved.options.extraSpaces === 'boolean' ? saved.options.extraSpaces : defaults.options.extraSpaces,
@@ -69,7 +81,8 @@
       quotes: saved && saved.options && typeof saved.options.quotes === 'boolean' ? saved.options.quotes : defaults.options.quotes,
       dashes: saved && saved.options && typeof saved.options.dashes === 'boolean' ? saved.options.dashes : defaults.options.dashes,
       bullets: saved && saved.options && typeof saved.options.bullets === 'boolean' ? saved.options.bullets : defaults.options.bullets,
-      nonAscii: saved && saved.options && typeof saved.options.nonAscii === 'boolean' ? saved.options.nonAscii : defaults.options.nonAscii
+      nonAscii: saved && saved.options && typeof saved.options.nonAscii === 'boolean' ? saved.options.nonAscii : defaults.options.nonAscii,
+      duplicates: saved && saved.options && typeof saved.options.duplicates === 'boolean' ? saved.options.duplicates : defaults.options.duplicates
     }
   };
 
@@ -80,7 +93,10 @@
         autoClean: state.autoClean,
         caseMode: state.caseMode,
         options: state.options,
-        input: el.inputText.value
+        input: el.inputText.value,
+        findText: state.findText,
+        replaceText: state.replaceText,
+        findCase: state.findCase
       }));
     } catch (e) {
       // ignore
@@ -125,6 +141,11 @@
   function cleanText(input) {
     let text = input.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 
+    // Find & replace (before cleanup)
+    if (state.findText) {
+      text = applyFindReplace(text, state.findText, state.replaceText, state.findCase);
+    }
+
     if (state.options.nonAscii) {
       // Replace non-breaking spaces with normal spaces, remove zero-width chars
       text = text
@@ -168,9 +189,31 @@
       text = text.replace(/\n{3,}/g, '\n\n');
     }
 
+    if (state.options.duplicates) {
+      const seen = new Set();
+      const kept = [];
+      text.split('\n').forEach(line => {
+        const key = line;
+        if (seen.has(key)) return;
+        seen.add(key);
+        kept.push(line);
+      });
+      text = kept.join('\n');
+    }
+
     text = applyCase(text, state.caseMode);
 
     return text.trim();
+  }
+
+  function applyFindReplace(text, find, replace, caseSensitive) {
+    if (!find) return text;
+    if (caseSensitive) {
+      return text.split(find).join(replace);
+    }
+    const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped, 'gi');
+    return text.replace(re, replace);
   }
 
   function unwrapHardLineBreaks(text) {
@@ -311,6 +354,16 @@
     saveState();
   }
 
+  function useResultAsInput() {
+    const text = el.outputText.value;
+    if (!text) return;
+    el.inputText.value = text;
+    renderStats();
+    if (state.autoClean) runClean();
+    saveState();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   async function handleFileImport(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
@@ -402,8 +455,12 @@
     el.optDashes.checked = state.options.dashes;
     el.optBullets.checked = state.options.bullets;
     el.optNonAscii.checked = state.options.nonAscii;
+    el.optDuplicates.checked = state.options.duplicates;
     el.autoClean.checked = state.autoClean;
     el.caseMode.value = state.caseMode;
+    el.findText.value = state.findText;
+    el.replaceText.value = state.replaceText;
+    el.findCase.checked = state.findCase;
   }
 
   function readControls() {
@@ -415,8 +472,12 @@
     state.options.dashes = el.optDashes.checked;
     state.options.bullets = el.optBullets.checked;
     state.options.nonAscii = el.optNonAscii.checked;
+    state.options.duplicates = el.optDuplicates.checked;
     state.autoClean = el.autoClean.checked;
     state.caseMode = el.caseMode.value;
+    state.findText = el.findText.value;
+    state.replaceText = el.replaceText.value;
+    state.findCase = el.findCase.checked;
   }
 
   // ---------- Theme ----------
@@ -443,6 +504,7 @@
 
     el.copyBtn.addEventListener('click', copyResult);
     el.downloadBtn.addEventListener('click', downloadResult);
+    el.useResultBtn.addEventListener('click', useResultAsInput);
     el.clearInput.addEventListener('click', clearAll);
     el.fileInput.addEventListener('change', handleFileImport);
     el.presetPdf.addEventListener('click', () => applyPreset('pdf'));
@@ -458,10 +520,20 @@
 
     const optionInputs = [
       el.optLineBreaks, el.optExtraSpaces, el.optTrimLines, el.optBlankLines,
-      el.optQuotes, el.optDashes, el.optBullets, el.optNonAscii, el.autoClean, el.caseMode
+      el.optQuotes, el.optDashes, el.optBullets, el.optNonAscii, el.optDuplicates,
+      el.autoClean, el.caseMode, el.findCase
     ];
     optionInputs.forEach(input => {
       input.addEventListener('change', () => {
+        readControls();
+        if (state.autoClean) runClean();
+        else renderStats();
+        saveState();
+      });
+    });
+
+    [el.findText, el.replaceText].forEach(input => {
+      input.addEventListener('input', () => {
         readControls();
         if (state.autoClean) runClean();
         else renderStats();

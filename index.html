@@ -123,6 +123,13 @@
                 <span class="option-desc">Removes non-breaking spaces and zero-width characters.</span>
               </span>
             </label>
+            <label class="option">
+              <input type="checkbox" id="optDuplicates">
+              <span class="option-body">
+                <span class="option-title">Remove duplicate lines</span>
+                <span class="option-desc">Keeps the first copy of repeated lines.</span>
+              </span>
+            </label>
           </div>
 
           <div class="controls-bottom">
@@ -146,11 +153,37 @@
           </div>
         </div>
 
+        <div class="find-card">
+          <div class="controls-head">
+            <div>
+              <h2 class="controls-title">Find & replace</h2>
+              <p class="controls-sub">Optional. Runs on the original text before cleanup.</p>
+            </div>
+          </div>
+          <div class="find-grid">
+            <div class="find-field">
+              <label class="case-label" for="findText">Find</label>
+              <input type="text" id="findText" class="text-input" placeholder="Text to find">
+            </div>
+            <div class="find-field">
+              <label class="case-label" for="replaceText">Replace with</label>
+              <input type="text" id="replaceText" class="text-input" placeholder="Replacement">
+            </div>
+            <div class="find-options">
+              <label class="auto-label">
+                <input type="checkbox" id="findCase">
+                <span>Case sensitive</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
         <div class="pane">
           <div class="pane-head">
             <label class="pane-label" for="outputText">Result</label>
             <div class="pane-actions">
               <button class="btn btn-secondary btn-small" id="copyBtn" type="button">Copy result</button>
+              <button class="btn btn-ghost btn-small" id="useResultBtn" type="button">Use as input</button>
               <button class="btn btn-ghost btn-small" id="downloadBtn" type="button">Download .txt</button>
             </div>
           </div>
